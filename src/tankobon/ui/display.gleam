@@ -1,11 +1,12 @@
 import lustre/attribute
 import lustre/element
 import lustre/element/html
+import tankobon/ui/palette
 
-const label_class = "text-sm font-medium text-zinc-400 uppercase tracking-wider"
+const label_class = "text-sm font-medium text-zinc-600 dark:text-zinc-400 uppercase tracking-wider"
 
 pub fn loading() -> element.Element(msg) {
-  html.div([attribute.class("text-zinc-500 text-sm")], [
+  html.div([attribute.class("text-sm"), attribute.class(palette.ink_faint)], [
     element.text("Loading..."),
   ])
 }

@@ -58,15 +58,19 @@ pub fn primary() -> attribute.Attribute(msg) {
 }
 
 pub fn secondary() -> attribute.Attribute(msg) {
-  attribute.class("bg-zinc-800 hover:not-disabled:bg-zinc-700")
+  attribute.class(
+    "bg-zinc-200 hover:not-disabled:bg-zinc-300 dark:bg-zinc-800 dark:hover:not-disabled:bg-zinc-700",
+  )
 }
 
 pub fn ghost() -> attribute.Attribute(msg) {
-  attribute.class("text-zinc-400 hover:text-white")
+  attribute.class(
+    "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white",
+  )
 }
 
 pub fn danger() -> attribute.Attribute(msg) {
   attribute.class(
-    "border border-red-500 text-red-500 hover:not-disabled:bg-red-500/10 font-bold",
+    "border border-red-500 text-red-600 hover:not-disabled:bg-red-50 dark:text-red-500 dark:hover:not-disabled:bg-red-500/10 font-bold",
   )
 }

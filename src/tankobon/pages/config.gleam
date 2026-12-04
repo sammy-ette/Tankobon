@@ -13,6 +13,7 @@ import tankobon/api/config as config_api
 import tankobon/ui/button
 import tankobon/ui/display
 import tankobon/ui/input
+import tankobon/ui/palette
 
 pub type Model {
   Model(
@@ -146,8 +147,9 @@ fn view(m: Model) {
   html.div(
     [
       attribute.class(
-        "min-h-full bg-zinc-950 text-white flex justify-center px-4 sm:px-8 py-4 sm:py-8",
+        "min-h-full flex justify-center px-4 sm:px-8 py-4 sm:py-8",
       ),
+      attribute.class(palette.canvas),
     ],
     [
       html.div([attribute.class("w-full max-w-2xl flex flex-col gap-8")], [
@@ -281,7 +283,9 @@ fn view(m: Model) {
                 button.button("Save Settings", [
                   button.primary(),
                   attribute.type_("submit"),
-                  attribute.class("w-full disabled:bg-zinc-700"),
+                  attribute.class(
+                    "w-full disabled:bg-zinc-300 dark:disabled:bg-zinc-700",
+                  ),
                   attribute.disabled(m.loading),
                 ]),
               ],
@@ -299,7 +303,10 @@ fn config_section(
   html.div([attribute.class("flex flex-col gap-4")], [
     display.section_heading(title, []),
     html.div(
-      [attribute.class("bg-zinc-900 rounded-lg p-4 flex flex-col gap-4")],
+      [
+        attribute.class("rounded-lg p-4 flex flex-col gap-4"),
+        attribute.class(palette.panel),
+      ],
       fields,
     ),
   ])

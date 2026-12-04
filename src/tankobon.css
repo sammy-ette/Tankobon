@@ -1,1 +1,19 @@
 @import "tailwindcss";
+
+/* Shadow-DOM pages: document class selectors cannot reach them, hence :host-context. */
+@custom-variant dark {
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+  :host-context(.dark) & {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(.system, .system *) {
+      @slot;
+    }
+    :host-context(.system) & {
+      @slot;
+    }
+  }
+}

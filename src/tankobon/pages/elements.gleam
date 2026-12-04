@@ -9,6 +9,7 @@ import tankobon/ui/badge
 import tankobon/ui/button
 import tankobon/ui/display
 import tankobon/ui/modal
+import tankobon/ui/palette
 
 pub type Model {
   Model(show_modal: Bool, delete_files: Bool)
@@ -47,9 +48,8 @@ fn update(m: Model, msg: Msg) {
 fn view(m: Model) {
   html.div(
     [
-      attribute.class(
-        "min-h-full bg-zinc-950 text-white flex justify-center px-8 py-8",
-      ),
+      attribute.class("min-h-full flex justify-center px-8 py-8"),
+      attribute.class(palette.canvas),
     ],
     [
       modal.delete_modal(
@@ -133,7 +133,10 @@ fn view(m: Model) {
 fn section(title: String, children: List(element.Element(Msg))) {
   html.div([attribute.class("flex flex-col gap-6")], [
     html.h2(
-      [attribute.class("text-lg font-semibold border-b border-zinc-800 pb-3")],
+      [
+        attribute.class("text-lg font-semibold border-b pb-3"),
+        attribute.class(palette.line),
+      ],
       [element.text(title)],
     ),
     html.div([attribute.class("flex flex-wrap gap-8")], children),
@@ -142,9 +145,15 @@ fn section(title: String, children: List(element.Element(Msg))) {
 
 fn subsection(title: String, children: List(element.Element(Msg))) {
   html.div([attribute.class("flex flex-col gap-3")], [
-    html.p([attribute.class("text-xs text-zinc-500 uppercase tracking-wider")], [
-      element.text(title),
-    ]),
+    html.p(
+      [
+        attribute.class("text-xs uppercase tracking-wider"),
+        attribute.class(palette.ink_faint),
+      ],
+      [
+        element.text(title),
+      ],
+    ),
     html.div([attribute.class("flex flex-wrap items-center gap-2")], children),
   ])
 }

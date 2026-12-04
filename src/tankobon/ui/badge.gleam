@@ -1,6 +1,7 @@
 import lustre/attribute
 import lustre/element
 import lustre/element/html
+import tankobon/ui/palette
 
 pub fn badge(
   label: String,
@@ -16,25 +17,27 @@ pub fn badge(
 }
 
 pub fn pending() -> attribute.Attribute(msg) {
-  attribute.class("bg-zinc-700 text-zinc-300")
+  attribute.class(
+    "bg-zinc-300 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-300",
+  )
 }
 
 pub fn running() -> attribute.Attribute(msg) {
-  attribute.class("bg-blue-500/20 text-blue-400")
+  attribute.class(palette.info)
 }
 
 pub fn completed() -> attribute.Attribute(msg) {
-  attribute.class("bg-green-500/20 text-green-400")
+  attribute.class(palette.success)
 }
 
 pub fn failed() -> attribute.Attribute(msg) {
-  attribute.class("bg-red-500/20 text-red-400")
+  attribute.class(palette.error)
 }
 
 pub fn warning() -> attribute.Attribute(msg) {
-  attribute.class("bg-orange-500/20 text-orange-400")
+  attribute.class(palette.warn)
 }
 
 pub fn processing() -> attribute.Attribute(msg) {
-  attribute.class("bg-violet-500/20 text-violet-400")
+  attribute.class(palette.purple)
 }

@@ -4,6 +4,7 @@ import lustre/element/html
 import lustre/event
 import tankobon/ui/button
 import tankobon/ui/input
+import tankobon/ui/palette
 
 pub fn delete_modal(
   show: Bool,
@@ -25,7 +26,7 @@ pub fn delete_modal(
           html.div(
             [
               attribute.class(
-                "bg-zinc-900 border border-zinc-800 rounded-xl p-6 w-full max-w-sm mx-4 flex flex-col gap-5",
+                "border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 rounded-xl p-6 w-full max-w-sm mx-4 flex flex-col gap-5",
               ),
             ],
             [
@@ -43,9 +44,15 @@ pub fn delete_modal(
                     attribute.checked(delete_files),
                     event.on_check(fn(_) { on_toggle }),
                   ]),
-                  html.span([attribute.class("text-sm text-zinc-300")], [
-                    element.text("Also delete files from disk"),
-                  ]),
+                  html.span(
+                    [
+                      attribute.class("text-sm"),
+                      attribute.class(palette.ink_soft),
+                    ],
+                    [
+                      element.text("Also delete files from disk"),
+                    ],
+                  ),
                 ],
               ),
               html.div([attribute.class("flex gap-2 justify-end")], [

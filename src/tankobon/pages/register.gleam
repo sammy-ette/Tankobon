@@ -13,6 +13,7 @@ import rsvp
 import tankobon/api/auth
 import tankobon/ui/button
 import tankobon/ui/input
+import tankobon/ui/palette
 
 pub type Register {
   Register(username: String, password: String, confirm_password: String)
@@ -108,9 +109,8 @@ fn view(m: Model) {
 fn error_banner() {
   html.div(
     [
-      attribute.class(
-        "bg-red-500/10 border border-red-500/20 text-red-400 text-sm px-4 py-3 rounded-lg",
-      ),
+      attribute.class("border text-sm px-4 py-3 rounded-lg"),
+      attribute.class(palette.error_banner),
     ],
     [element.text("Registration failed. Please try again.")],
   )
@@ -172,23 +172,22 @@ fn view_full_bleed(m: Model, submit) {
   html.div(
     [
       attribute.class("min-h-screen flex items-center justify-center px-4"),
+      attribute.class(palette.canvas),
     ],
     [
       html.div([attribute.class("w-full max-w-sm flex flex-col gap-5")], [
         html.div([attribute.class("flex flex-col gap-0")], [
           html.p(
             [
-              attribute.class(
-                "font-[DM_Serif_Display,serif] text-2xl text-zinc-300",
-              ),
+              attribute.class("font-[DM_Serif_Display,serif] text-2xl"),
+              attribute.class(palette.ink_soft),
             ],
             [element.text("Create an account on")],
           ),
           html.h1(
             [
-              attribute.class(
-                "font-[DM_Serif_Display,serif] text-5xl text-pink-400",
-              ),
+              attribute.class("font-[DM_Serif_Display,serif] text-5xl"),
+              attribute.class(palette.accent),
             ],
             [element.text("Tankobon")],
           ),

@@ -23,6 +23,7 @@ import tankobon/ui/badge
 import tankobon/ui/button
 import tankobon/ui/display
 import tankobon/ui/input
+import tankobon/ui/palette
 
 pub type MappingFile {
   MappingFile(
@@ -335,8 +336,9 @@ fn queue_view(m: Model) {
   html.div(
     [
       attribute.class(
-        "min-h-full bg-zinc-950 text-white flex justify-center px-4 sm:px-8 py-4 sm:py-8",
+        "min-h-full flex justify-center px-4 sm:px-8 py-4 sm:py-8",
       ),
+      attribute.class(palette.canvas),
     ],
     [
       html.div([attribute.class("w-full max-w-2/3 flex flex-col gap-8")], [
@@ -386,8 +388,9 @@ fn queue_view(m: Model) {
                   html.div(
                     [
                       attribute.class(
-                        "flex-1 flex flex-col items-center justify-center gap-2 text-zinc-500 text-center",
+                        "flex-1 flex flex-col items-center justify-center gap-2 text-center",
                       ),
+                      attribute.class(palette.ink_faint),
                     ],
                     [
                       html.p([attribute.class("text-lg")], [
@@ -410,18 +413,24 @@ fn queue_view(m: Model) {
 }
 
 fn torrent_card(name, subtitle, badge, body) {
-  html.div([attribute.class("bg-zinc-900 rounded-lg p-4 flex flex-col gap-3")], [
-    html.div([attribute.class("flex justify-between items-start gap-4")], [
-      html.div([attribute.class("min-w-0 flex-1 flex flex-col gap-0.5")], [
-        html.p([attribute.class("font-medium truncate text-sm")], [
-          element.text(name),
+  html.div(
+    [
+      attribute.class("rounded-lg p-4 flex flex-col gap-3"),
+      attribute.class(palette.panel),
+    ],
+    [
+      html.div([attribute.class("flex justify-between items-start gap-4")], [
+        html.div([attribute.class("min-w-0 flex-1 flex flex-col gap-0.5")], [
+          html.p([attribute.class("font-medium truncate text-sm")], [
+            element.text(name),
+          ]),
+          subtitle,
         ]),
-        subtitle,
+        badge,
       ]),
-      badge,
-    ]),
-    body,
-  ])
+      body,
+    ],
+  )
 }
 
 fn activity_card(item: activity_api.ActivityItem) {
@@ -430,18 +439,27 @@ fn activity_card(item: activity_api.ActivityItem) {
     True -> element.none()
     False ->
       html.div([attribute.class("flex flex-col gap-1")], [
-        html.div([attribute.class("text-xs text-zinc-500")], [
-          element.text(progress <> "%"),
-        ]),
-        html.div([attribute.class("w-full bg-zinc-800 rounded-full h-1")], [
-          html.div(
-            [
-              attribute.class("bg-violet-500 h-1 rounded-full transition-all"),
-              attribute.style("width", progress <> "%"),
-            ],
-            [],
-          ),
-        ]),
+        html.div(
+          [attribute.class("text-xs"), attribute.class(palette.ink_faint)],
+          [
+            element.text(progress <> "%"),
+          ],
+        ),
+        html.div(
+          [
+            attribute.class("w-full rounded-full h-1"),
+            attribute.class(palette.raised),
+          ],
+          [
+            html.div(
+              [
+                attribute.class("bg-violet-500 h-1 rounded-full transition-all"),
+                attribute.style("width", progress <> "%"),
+              ],
+              [],
+            ),
+          ],
+        ),
       ])
   }
   let badge = case item.processing {
@@ -470,7 +488,10 @@ fn import_card(
   let subtitle = case i.series {
     option.Some(s) ->
       html.p(
-        [attribute.class("text-xs text-zinc-500 flex items-center gap-2")],
+        [
+          attribute.class("text-xs flex items-center gap-2"),
+          attribute.class(palette.ink_faint),
+        ],
         [
           html.span([], [element.text(s.title)]),
           case i.shape {
@@ -510,7 +531,7 @@ fn series_selector(
     html.select(
       [
         attribute.class(
-          "flex-1 bg-zinc-800 rounded px-2 py-1.5 text-sm text-white border border-zinc-700 focus:outline-none focus:border-violet-500",
+          "flex-1 rounded px-2 py-1.5 text-sm border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:border-violet-500",
         ),
         event.on_change(fn(val) {
           let series_id = int.parse(val) |> result.unwrap(0)
@@ -577,9 +598,8 @@ fn mapping_view(
 
   html.div(
     [
-      attribute.class(
-        "min-h-full bg-zinc-950 text-white px-4 sm:px-8 py-4 sm:py-8",
-      ),
+      attribute.class("min-h-full px-4 sm:px-8 py-4 sm:py-8"),
+      attribute.class(palette.canvas),
     ],
     [
       html.div(
@@ -588,8 +608,10 @@ fn mapping_view(
           html.button(
             [
               attribute.class(
-                "flex gap-1 items-baseline self-start text-sm text-zinc-400 hover:text-white transition-colors",
+                "flex gap-1 items-baseline self-start text-sm transition-colors",
               ),
+              attribute.class(palette.ink_muted),
+              attribute.class(palette.ink_hover),
               event.on_click(CloseMapping),
             ],
             [
@@ -601,21 +623,33 @@ fn mapping_view(
             html.h1([attribute.class("text-xl font-semibold truncate")], [
               element.text(torrent_name),
             ]),
-            html.p([attribute.class("text-sm text-zinc-400")], [
-              element.text("Importing as: " <> series_name),
-            ]),
+            html.p(
+              [attribute.class("text-sm"), attribute.class(palette.ink_muted)],
+              [
+                element.text("Importing as: " <> series_name),
+              ],
+            ),
           ]),
           case state.loading {
             True ->
-              html.div([attribute.class("text-zinc-500 text-sm")], [
-                element.text("Loading files..."),
-              ])
+              html.div(
+                [attribute.class("text-sm"), attribute.class(palette.ink_faint)],
+                [
+                  element.text("Loading files..."),
+                ],
+              )
             False ->
               case dict.size(state.files) {
                 0 ->
-                  html.div([attribute.class("text-zinc-500 text-sm")], [
-                    element.text("No files found in this torrent."),
-                  ])
+                  html.div(
+                    [
+                      attribute.class("text-sm"),
+                      attribute.class(palette.ink_faint),
+                    ],
+                    [
+                      element.text("No files found in this torrent."),
+                    ],
+                  )
                 _ -> {
                   let files =
                     dict.values(state.files)
@@ -626,9 +660,15 @@ fn mapping_view(
                         attribute.checked(list.all(files, fn(f) { f.checked })),
                         event.on_check(ToggleAll),
                       ]),
-                      html.span([attribute.class("text-xs text-zinc-400")], [
-                        element.text("Select all"),
-                      ]),
+                      html.span(
+                        [
+                          attribute.class("text-xs"),
+                          attribute.class(palette.ink_muted),
+                        ],
+                        [
+                          element.text("Select all"),
+                        ],
+                      ),
                     ]),
                     html.div(
                       [attribute.class("flex flex-col gap-1")],
@@ -658,8 +698,8 @@ fn file_row(f: MappingFile) {
       attribute.class(
         "flex items-center gap-3 rounded-lg px-3 py-2 "
         <> case f.checked {
-          True -> "bg-zinc-900"
-          False -> "bg-zinc-900/50 opacity-60"
+          True -> palette.panel
+          False -> "bg-white/50 dark:bg-zinc-900/50 opacity-60"
         },
       ),
     ],
@@ -685,26 +725,44 @@ fn file_row(f: MappingFile) {
         ],
       ),
       html.div([attribute.class("flex items-center gap-2 flex-shrink-0")], [
-        html.span([attribute.class("text-xs text-zinc-500 text-right")], [
-          element.text("Special"),
-        ]),
+        html.span(
+          [
+            attribute.class("text-xs text-right"),
+            attribute.class(palette.ink_faint),
+          ],
+          [
+            element.text("Special"),
+          ],
+        ),
         input.checkbox([
           attribute.checked(f.special),
           attribute.class("flex-shrink-0"),
           event.on_click(ToggleSpecial(f.path)),
         ]),
-        html.span([attribute.class("text-xs text-zinc-500 text-right")], [
-          element.text("Vol"),
-        ]),
+        html.span(
+          [
+            attribute.class("text-xs text-right"),
+            attribute.class(palette.ink_faint),
+          ],
+          [
+            element.text("Vol"),
+          ],
+        ),
         input.input([
           attribute.class("w-16 text-xs text-center"),
           attribute.value(f.volumes),
           attribute.placeholder("—"),
           event.on_input(fn(v) { SetFileVolume(f.path, v) }),
         ]),
-        html.span([attribute.class("text-xs text-zinc-500 text-right")], [
-          element.text("Ch"),
-        ]),
+        html.span(
+          [
+            attribute.class("text-xs text-right"),
+            attribute.class(palette.ink_faint),
+          ],
+          [
+            element.text("Ch"),
+          ],
+        ),
         input.input([
           attribute.class("w-16 text-xs text-center"),
           attribute.value(f.chapters),

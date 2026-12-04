@@ -11,6 +11,7 @@ import rsvp
 import tankobon/api/auth
 import tankobon/api/jobs as imports_api
 import tankobon/ui/display
+import tankobon/ui/palette
 
 pub type Model {
   Model(
@@ -62,8 +63,9 @@ fn view(m: Model) {
   html.div(
     [
       attribute.class(
-        "min-h-full bg-zinc-950 text-white flex justify-center px-4 sm:px-8 py-4 sm:py-8",
+        "min-h-full flex justify-center px-4 sm:px-8 py-4 sm:py-8",
       ),
+      attribute.class(palette.canvas),
     ],
     [
       html.div([attribute.class("w-full max-w-4xl flex flex-col gap-8")], [
@@ -75,8 +77,9 @@ fn view(m: Model) {
                 html.div(
                   [
                     attribute.class(
-                      "flex-1 flex flex-col items-center justify-center gap-2 text-zinc-500 text-center",
+                      "flex-1 flex flex-col items-center justify-center gap-2 text-center",
                     ),
+                    attribute.class(palette.ink_faint),
                   ],
                   [
                     html.p([attribute.class("text-lg")], [
@@ -122,28 +125,39 @@ fn history_row(entry: imports_api.ImportLog) {
 
   html.div(
     [
-      attribute.class(
-        "flex items-center gap-4 px-4 py-3 bg-zinc-900 rounded-lg",
-      ),
+      attribute.class("flex items-center gap-4 px-4 py-3 rounded-lg"),
+      attribute.class(palette.panel),
     ],
     [
       html.div([attribute.class("flex-1 min-w-0 flex flex-col gap-0.5")], [
         html.p([attribute.class("font-medium text-sm truncate")], [
           element.text(entry.series_title),
         ]),
-        html.p([attribute.class("text-xs text-zinc-500 truncate")], [
-          element.text(entry.torrent_name),
-        ]),
+        html.p(
+          [
+            attribute.class("text-xs truncate"),
+            attribute.class(palette.ink_faint),
+          ],
+          [
+            element.text(entry.torrent_name),
+          ],
+        ),
       ]),
       html.div(
         [attribute.class("text-right flex-shrink-0 flex flex-col gap-0.5")],
         [
-          html.p([attribute.class("text-xs text-zinc-400")], [
-            element.text(content_summary),
-          ]),
-          html.p([attribute.class("text-xs text-zinc-600")], [
-            element.text(date),
-          ]),
+          html.p(
+            [attribute.class("text-xs"), attribute.class(palette.ink_muted)],
+            [
+              element.text(content_summary),
+            ],
+          ),
+          html.p(
+            [attribute.class("text-xs"), attribute.class(palette.ink_ghost)],
+            [
+              element.text(date),
+            ],
+          ),
         ],
       ),
     ],

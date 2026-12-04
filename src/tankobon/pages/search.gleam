@@ -13,6 +13,7 @@ import tankobon/api/auth
 import tankobon/api/series as series_api
 import tankobon/ui/button
 import tankobon/ui/input
+import tankobon/ui/palette
 
 pub type Model {
   Model(
@@ -83,8 +84,9 @@ fn view(m: Model) {
   html.div(
     [
       attribute.class(
-        "min-h-full bg-zinc-950 text-white flex justify-center px-4 sm:px-8 py-4 sm:py-8",
+        "min-h-full flex justify-center px-4 sm:px-8 py-4 sm:py-8",
       ),
+      attribute.class(palette.canvas),
     ],
     [
       html.div([attribute.class("w-full max-w-4xl flex flex-col gap-6")], [
@@ -110,7 +112,7 @@ fn view(m: Model) {
               [
                 button.primary(),
                 attribute.class(
-                  "shrink-0 whitespace-nowrap disabled:bg-zinc-700",
+                  "shrink-0 whitespace-nowrap disabled:bg-zinc-300 dark:disabled:bg-zinc-700",
                 ),
                 attribute.disabled(m.loading),
               ],
@@ -119,9 +121,12 @@ fn view(m: Model) {
         ),
         case m.loading {
           True ->
-            html.div([attribute.class("text-zinc-500 text-sm")], [
-              element.text("Searching..."),
-            ])
+            html.div(
+              [attribute.class("text-sm"), attribute.class(palette.ink_faint)],
+              [
+                element.text("Searching..."),
+              ],
+            )
           False ->
             html.div(
               [attribute.class("flex flex-col gap-3")],
@@ -140,17 +145,29 @@ fn result_row(
   already_added: Bool,
 ) -> element.Element(Msg) {
   html.div(
-    [attribute.class("flex gap-3 sm:gap-4 p-3 sm:p-4 bg-zinc-900 rounded-lg")],
+    [
+      attribute.class("flex gap-3 sm:gap-4 p-3 sm:p-4 rounded-lg"),
+      attribute.class(palette.panel),
+    ],
     [
       case r.cover_url {
         "" ->
           html.div(
             [
               attribute.class(
-                "w-20 sm:w-32 h-28 sm:h-44 bg-zinc-800 rounded flex items-center justify-center flex-shrink-0",
+                "w-20 sm:w-32 h-28 sm:h-44 rounded flex items-center justify-center flex-shrink-0",
+              ),
+              attribute.class(palette.raised),
+            ],
+            [
+              html.i(
+                [
+                  attribute.class("ph ph-image"),
+                  attribute.class(palette.ink_ghost),
+                ],
+                [],
               ),
             ],
-            [html.i([attribute.class("ph ph-image text-zinc-600")], [])],
           )
         url ->
           html.img([
@@ -165,17 +182,23 @@ fn result_row(
         html.p([attribute.class("font-medium")], [
           element.text(r.title),
         ]),
-        html.p([attribute.class("text-sm text-zinc-400")], [
-          element.text(case r.year {
-            0 -> r.status
-            y -> r.status <> " · " <> int.to_string(y)
-          }),
-        ]),
+        html.p(
+          [attribute.class("text-sm"), attribute.class(palette.ink_muted)],
+          [
+            element.text(case r.year {
+              0 -> r.status
+              y -> r.status <> " · " <> int.to_string(y)
+            }),
+          ],
+        ),
         case r.overview {
           "" -> element.none()
           overview ->
             html.p(
-              [attribute.class("text-xs text-zinc-500 line-clamp-2")],
+              [
+                attribute.class("text-xs line-clamp-2"),
+                attribute.class(palette.ink_faint),
+              ],
               [
                 element.text(overview),
               ],
@@ -185,7 +208,10 @@ fn result_row(
         case already_added {
           True ->
             html.span(
-              [attribute.class("self-start px-4 py-2 text-sm text-zinc-500")],
+              [
+                attribute.class("self-start px-4 py-2 text-sm"),
+                attribute.class(palette.ink_faint),
+              ],
               [
                 element.text("Added"),
               ],

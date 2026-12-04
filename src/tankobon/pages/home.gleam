@@ -14,6 +14,7 @@ import tankobon/api/series as series_api
 import tankobon/ui/button
 import tankobon/ui/display
 import tankobon/ui/modal
+import tankobon/ui/palette
 
 pub type Model {
   Model(
@@ -111,8 +112,9 @@ fn view(m: Model) {
   html.div(
     [
       attribute.class(
-        "min-h-full bg-zinc-950 text-white flex justify-center px-4 sm:px-8 py-4 sm:py-8",
+        "min-h-full flex justify-center px-4 sm:px-8 py-4 sm:py-8",
       ),
+      attribute.class(palette.canvas),
     ],
     [
       modal.delete_modal(
@@ -131,8 +133,9 @@ fn view(m: Model) {
                 html.div(
                   [
                     attribute.class(
-                      "flex-1 flex flex-col items-center justify-center gap-2 text-zinc-500 text-center",
+                      "flex-1 flex flex-col items-center justify-center gap-2 text-center",
                     ),
+                    attribute.class(palette.ink_faint),
                   ],
                   [
                     html.p([attribute.class("text-lg")], [
@@ -183,9 +186,8 @@ fn series_card(s: series_api.Series) -> element.Element(Msg) {
       [
         html.div(
           [
-            attribute.class(
-              "relative aspect-[2/3] rounded-lg overflow-hidden bg-zinc-800",
-            ),
+            attribute.class("relative aspect-[2/3] rounded-lg overflow-hidden"),
+            attribute.class(palette.raised),
           ],
           [
             case s.cover_url {
@@ -193,8 +195,9 @@ fn series_card(s: series_api.Series) -> element.Element(Msg) {
                 html.div(
                   [
                     attribute.class(
-                      "w-full h-full flex items-center justify-center text-zinc-600",
+                      "w-full h-full flex items-center justify-center",
                     ),
+                    attribute.class(palette.ink_ghost),
                   ],
                   [html.i([attribute.class("ph ph-image text-3xl")], [])],
                 )
@@ -223,14 +226,20 @@ fn series_card(s: series_api.Series) -> element.Element(Msg) {
               attribute.class("text-xs font-medium leading-tight line-clamp-2"),
               case s.monitored {
                 True -> attribute.none()
-                False -> attribute.class("text-zinc-400")
+                False -> attribute.class(palette.ink_muted)
               },
             ],
             [element.text(s.title)],
           ),
-          html.p([attribute.class("text-xs text-zinc-600 hidden sm:block")], [
-            element.text(status_text),
-          ]),
+          html.p(
+            [
+              attribute.class("text-xs hidden sm:block"),
+              attribute.class(palette.ink_ghost),
+            ],
+            [
+              element.text(status_text),
+            ],
+          ),
         ]),
       ],
     ),

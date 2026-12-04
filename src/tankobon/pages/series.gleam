@@ -22,6 +22,7 @@ import tankobon/ui/badge
 import tankobon/ui/button
 import tankobon/ui/display
 import tankobon/ui/modal
+import tankobon/ui/palette
 import tankobon/ui/toast
 
 const release_poll_interval_ms = 2500
@@ -292,8 +293,9 @@ fn view(m: Model) {
   html.div(
     [
       attribute.class(
-        "min-h-full bg-zinc-950 text-white flex justify-center px-4 sm:px-8 py-4 sm:py-8",
+        "min-h-full flex justify-center px-4 sm:px-8 py-4 sm:py-8",
       ),
+      attribute.class(palette.canvas),
     ],
     [
       modal.delete_modal(
@@ -317,8 +319,9 @@ fn view(m: Model) {
                 html.div(
                   [
                     attribute.class(
-                      "flex-1 flex flex-col items-center justify-center text-zinc-500",
+                      "flex-1 flex flex-col items-center justify-center",
                     ),
+                    attribute.class(palette.ink_faint),
                   ],
                   [
                     element.text("Series not found."),
@@ -336,13 +339,19 @@ fn view(m: Model) {
                     case s.alt_titles |> list.length {
                       0 -> element.none()
                       _ ->
-                        html.h2([attribute.class("text-sm text-zinc-400")], [
-                          element.text(
-                            "aka: "
-                            <> s.alt_titles
-                            |> string.join(", "),
-                          ),
-                        ])
+                        html.h2(
+                          [
+                            attribute.class("text-sm"),
+                            attribute.class(palette.ink_muted),
+                          ],
+                          [
+                            element.text(
+                              "aka: "
+                              <> s.alt_titles
+                              |> string.join(", "),
+                            ),
+                          ],
+                        )
                     },
                   ]),
                   series_detail(s),
@@ -364,12 +373,16 @@ fn series_detail(s: series_api.Series) -> element.Element(Msg) {
             html.div(
               [
                 attribute.class(
-                  "w-full sm:w-40 h-48 sm:h-56 bg-zinc-800 rounded-lg flex items-center justify-center",
+                  "w-full sm:w-40 h-48 sm:h-56 rounded-lg flex items-center justify-center",
                 ),
+                attribute.class(palette.raised),
               ],
               [
                 html.i(
-                  [attribute.class("ph ph-image text-zinc-600 text-3xl")],
+                  [
+                    attribute.class("ph ph-image text-3xl"),
+                    attribute.class(palette.ink_ghost),
+                  ],
                   [],
                 ),
               ],
@@ -384,17 +397,23 @@ fn series_detail(s: series_api.Series) -> element.Element(Msg) {
             ])
         },
         html.div([attribute.class("flex-1 flex flex-col gap-3")], [
-          html.p([attribute.class("text-sm text-zinc-400")], [
-            element.text(case s.year {
-              0 -> s.status
-              y -> s.status <> " · " <> int.to_string(y)
-            }),
-          ]),
+          html.p(
+            [attribute.class("text-sm"), attribute.class(palette.ink_muted)],
+            [
+              element.text(case s.year {
+                0 -> s.status
+                y -> s.status <> " · " <> int.to_string(y)
+              }),
+            ],
+          ),
           case s.overview {
             "" -> element.none()
             ov ->
               html.p(
-                [attribute.class("text-sm text-zinc-500 leading-relaxed")],
+                [
+                  attribute.class("text-sm leading-relaxed"),
+                  attribute.class(palette.ink_faint),
+                ],
                 [
                   element.text(ov),
                 ],
@@ -443,12 +462,15 @@ fn series_detail(s: series_api.Series) -> element.Element(Msg) {
               event.on_click(ShowDeleteModal),
             ]),
           ]),
-          html.span([attribute.class("text-zinc-600 text-xs")], [
-            element.text(case s.last_checked_at {
-              "" -> "Not yet checked"
-              t -> "Checked/Updated " <> t
-            }),
-          ]),
+          html.span(
+            [attribute.class("text-xs"), attribute.class(palette.ink_ghost)],
+            [
+              element.text(case s.last_checked_at {
+                "" -> "Not yet checked"
+                t -> "Checked/Updated " <> t
+              }),
+            ],
+          ),
         ]),
       ],
     ),
@@ -468,7 +490,10 @@ fn volume_section(s: series_api.Series) -> element.Element(Msg) {
       html.div([attribute.class("flex flex-col gap-3")], [
         display.section_heading("Volumes", []),
         html.div(
-          [attribute.class("flex flex-col divide-y divide-zinc-800")],
+          [
+            attribute.class("flex flex-col divide-y"),
+            attribute.class(palette.divider),
+          ],
           list.map(volumes, fn(vol) {
             let is_imported = list.contains(s.imported_volumes, vol)
             let is_unmonitored = list.contains(s.unmonitored_volumes, vol)
@@ -489,9 +514,13 @@ fn volume_section(s: series_api.Series) -> element.Element(Msg) {
                 [
                   button.ghost(),
                   attribute.class(case is_unmonitored {
-                    True -> "text-zinc-600"
-                    False -> "text-pink-400 hover:text-pink-300"
+                    True -> palette.ink_ghost
+                    False -> palette.accent
                   }),
+                  case is_unmonitored {
+                    True -> attribute.none()
+                    False -> attribute.class(palette.accent_hover)
+                  },
                   attribute.title(case is_unmonitored {
                     True -> "Monitor"
                     False -> "Unmonitor"
@@ -504,7 +533,7 @@ fn volume_section(s: series_api.Series) -> element.Element(Msg) {
                   attribute.class(
                     "text-sm flex-1 "
                     <> case is_unmonitored {
-                      True -> "text-zinc-500"
+                      True -> palette.ink_faint
                       False -> ""
                     },
                   ),
@@ -544,14 +573,20 @@ fn chapter_section(s: series_api.Series) -> element.Element(Msg) {
     ]),
     case s.imported_chapters {
       [] ->
-        html.p([attribute.class("text-sm text-zinc-600")], [
-          element.text(
-            "No chapters imported. Chapters and volumes cannot be cross-referenced.",
-          ),
-        ])
+        html.p(
+          [attribute.class("text-sm"), attribute.class(palette.ink_ghost)],
+          [
+            element.text(
+              "No chapters imported. Chapters and volumes cannot be cross-referenced.",
+            ),
+          ],
+        )
       chapters ->
         html.div(
-          [attribute.class("flex flex-col divide-y divide-zinc-800")],
+          [
+            attribute.class("flex flex-col divide-y"),
+            attribute.class(palette.divider),
+          ],
           list.map(chapters, fn(ch) {
             html.div([attribute.class("flex items-center gap-3 py-2")], [
               html.span([attribute.class("text-sm flex-1")], [
@@ -591,15 +626,16 @@ fn release_search_modal(m: Model) -> element.Element(Msg) {
           html.div(
             [
               attribute.class(
-                "bg-zinc-900 border border-zinc-800 rounded-xl w-full max-w-3xl max-h-[85vh] flex flex-col",
+                "border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 rounded-xl w-full max-w-3xl max-h-[85vh] flex flex-col",
               ),
             ],
             [
               html.div(
                 [
                   attribute.class(
-                    "flex items-center justify-between px-6 py-4 border-b border-zinc-800 shrink-0",
+                    "flex items-center justify-between px-6 py-4 border-b shrink-0",
                   ),
+                  attribute.class(palette.line),
                 ],
                 [
                   html.h2([attribute.class("text-base font-semibold")], [
@@ -629,8 +665,9 @@ fn release_search_body(
       html.div(
         [
           attribute.class(
-            "flex flex-col items-center justify-center gap-3 py-12 text-zinc-500",
+            "flex flex-col items-center justify-center gap-3 py-12",
           ),
+          attribute.class(palette.ink_faint),
         ],
         [
           display.loading(),
@@ -645,8 +682,9 @@ fn release_search_body(
           html.div(
             [
               attribute.class(
-                "flex flex-col items-center justify-center gap-3 py-12 text-zinc-500",
+                "flex flex-col items-center justify-center gap-3 py-12",
               ),
+              attribute.class(palette.ink_faint),
             ],
             [
               display.loading(),
@@ -656,21 +694,30 @@ fn release_search_body(
             ],
           )
         "failed" ->
-          html.p([attribute.class("text-sm text-red-400")], [
-            element.text(case rs.error {
-              "" -> "Search failed."
-              e -> "Search failed: " <> e
-            }),
-          ])
+          html.p(
+            [attribute.class("text-sm"), attribute.class(palette.error_text)],
+            [
+              element.text(case rs.error {
+                "" -> "Search failed."
+                e -> "Search failed: " <> e
+              }),
+            ],
+          )
         _ ->
           case rs.candidates {
             [] ->
-              html.p([attribute.class("text-sm text-zinc-500")], [
-                element.text("No releases found."),
-              ])
+              html.p(
+                [attribute.class("text-sm"), attribute.class(palette.ink_faint)],
+                [
+                  element.text("No releases found."),
+                ],
+              )
             candidates ->
               html.div(
-                [attribute.class("flex flex-col divide-y divide-zinc-800")],
+                [
+                  attribute.class("flex flex-col divide-y"),
+                  attribute.class(palette.divider),
+                ],
                 list.map(candidates, candidate_row),
               )
           }
@@ -690,7 +737,8 @@ fn candidate_row(c: series_api.Candidate) -> element.Element(Msg) {
           False, reason if reason != "" ->
             html.i(
               [
-                attribute.class("ph-fill ph-warning text-red-400 shrink-0"),
+                attribute.class("ph-fill ph-warning shrink-0"),
+                attribute.class(palette.error_text),
                 attribute.title(reason),
               ],
               [],
@@ -701,17 +749,20 @@ fn candidate_row(c: series_api.Candidate) -> element.Element(Msg) {
           element.text(c.title),
         ]),
       ]),
-      html.span([attribute.class("text-xs text-zinc-500")], [
-        element.text(
-          c.indexer
-          <> " · "
-          <> int.to_string(c.seeders)
-          <> "/"
-          <> int.to_string(c.leechers)
-          <> " peers · "
-          <> format_size(c.size),
-        ),
-      ]),
+      html.span(
+        [attribute.class("text-xs"), attribute.class(palette.ink_faint)],
+        [
+          element.text(
+            c.indexer
+            <> " · "
+            <> int.to_string(c.seeders)
+            <> "/"
+            <> int.to_string(c.leechers)
+            <> " peers · "
+            <> format_size(c.size),
+          ),
+        ],
+      ),
     ]),
     badge.badge(status_label, [status_attr]),
     button.icon("ph ph-download-simple", [

@@ -37,4 +37,4 @@ stylesheets = [
     {href = "https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css"}
 ]
 title = "Tankobon"
-body = '<div id="app" class="flex flex-col w-screen h-screen overflow-hidden dark text-white bg-zinc-900"></div>'
+body = '<div id="app" class="flex flex-col w-screen h-screen overflow-hidden bg-zinc-100 text-zinc-900 scheme-light dark:bg-zinc-950 dark:text-white dark:scheme-dark dark"></div>'

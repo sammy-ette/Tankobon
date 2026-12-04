@@ -26,7 +26,9 @@ import tankobon/pages/register
 import tankobon/pages/search
 import tankobon/pages/series
 import tankobon/router
+import tankobon/theme
 import tankobon/ui/button
+import tankobon/ui/palette
 
 const refresh_interval_ms = 600_000
 
@@ -38,12 +40,14 @@ type Model {
     last_refreshed_at: option.Option(Int),
     finished: Bool,
     status: status_api.Status,
+    theme: theme.Theme,
   )
 }
 
 pub type Msg {
   ChangeRoute(router.Route)
   ToggleMenu
+  CycleTheme
   Logout
   RefreshAuth
   RefreshAuthResponse(Result(auth.Account, rsvp.Error(String)))
@@ -100,6 +104,9 @@ fn init(_) {
     _ -> option.None
   }
 
+  let current_theme = theme.load()
+  theme.apply(current_theme)
+
   #(
     Model(
       route:,
@@ -111,6 +118,7 @@ fn init(_) {
         option.None -> False
       },
       status: status_api.idle(),
+      theme: current_theme,
     ),
     case account {
       option.Some(acc) ->
@@ -158,6 +166,12 @@ fn update(m: Model, msg: Msg) {
       Model(..m, mobile_menu_open: !m.mobile_menu_open),
       effect.none(),
     )
+    CycleTheme -> {
+      let next = theme.cycle(m.theme)
+      theme.save(next)
+      theme.apply(next)
+      #(Model(..m, theme: next), effect.none())
+    }
     Logout -> logout(m)
     RefreshAuth ->
       case m.account {
@@ -262,16 +276,15 @@ fn app_shell(m: Model) {
     html.nav(
       [
         attribute.class(
-          "shrink-0 relative z-50 bg-zinc-900 border-b border-zinc-800 px-4 sm:px-6 flex items-center gap-4 h-16",
+          "shrink-0 relative z-50 bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 px-4 sm:px-6 flex items-center gap-4 h-16",
         ),
       ],
       [
         html.a(
           [
             attribute.href("/"),
-            attribute.class(
-              "font-[DM_Serif_Display,serif] text-pink-400 text-xl shrink-0",
-            ),
+            attribute.class("font-[DM_Serif_Display,serif] text-xl shrink-0"),
+            attribute.class(palette.accent),
           ],
           [element.text("Tankobon")],
         ),
@@ -314,6 +327,7 @@ fn app_shell(m: Model) {
         ]),
 
         html.div([attribute.class("hidden sm:flex gap-2")], [
+          theme_toggle(m, False),
           button.icon("ph ph-arrow-clockwise", [
             button.ghost(),
             event.on_click(RefreshAllMetadata),
@@ -336,7 +350,7 @@ fn app_shell(m: Model) {
             html.div(
               [
                 attribute.class(
-                  "sm:hidden absolute top-16 inset-x-0 bg-zinc-900 border-b border-zinc-800 p-2 flex flex-col gap-1 z-40",
+                  "sm:hidden absolute top-16 inset-x-0 bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 p-2 flex flex-col gap-1 z-40",
                 ),
               ],
               [
@@ -365,10 +379,11 @@ fn app_shell(m: Model) {
                   "ph-gear",
                   m.route == router.Config,
                 ),
+                theme_toggle(m, True),
                 button.icon_label("ph-fill ph-sign-out", "Sign out", [
                   button.ghost(),
                   attribute.class(
-                    "text-zinc-500 hover:text-red-400 hover:bg-red-400/10",
+                    "text-zinc-500 hover:text-red-700 hover:bg-red-50 dark:hover:text-red-400 dark:hover:bg-red-500/10",
                   ),
                   event.on_click(Logout),
                 ]),
@@ -407,8 +422,9 @@ fn activity_indicator(status: status_api.Status) {
       html.div(
         [
           attribute.class(
-            "hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-800/60 text-xs text-zinc-400 max-w-xs",
+            "hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-200/60 dark:bg-zinc-800/60 text-xs max-w-xs",
           ),
+          attribute.class(palette.ink_muted),
           attribute.title(text),
         ],
         [
@@ -444,8 +460,13 @@ fn nav_item(href: String, name: String, icon: String, active: Bool) {
         "flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors shrink-0 outline-none",
       ),
       case active {
-        True -> attribute.class("text-pink-400 bg-zinc-400/10")
-        False -> attribute.class("text-zinc-500 hover:text-zinc-200")
+        True ->
+          attribute.class("text-pink-700 bg-pink-500/10 dark:text-pink-400")
+        False -> attribute.class("text-zinc-500")
+      },
+      case active {
+        True -> attribute.none()
+        False -> attribute.class(palette.ink_hover)
       },
     ],
     [
@@ -453,4 +474,36 @@ fn nav_item(href: String, name: String, icon: String, active: Bool) {
       html.span([attribute.class("inline")], [element.text(name)]),
     ],
   )
+}
+
+fn theme_toggle(m: Model, show_label: Bool) {
+  let next = theme.cycle(m.theme)
+  let attrs = [
+    button.ghost(),
+    event.on_click(CycleTheme),
+    attribute.title(
+      "Theme: "
+      <> theme.label(m.theme)
+      <> " (switch to "
+      <> theme.label(next)
+      <> ")",
+    ),
+  ]
+  case show_label {
+    True ->
+      button.icon_label(
+        theme_icon(m.theme),
+        "Theme: " <> theme.label(m.theme),
+        attrs,
+      )
+    False -> button.icon(theme_icon(m.theme), attrs)
+  }
+}
+
+fn theme_icon(current: theme.Theme) -> String {
+  case current {
+    theme.Dark -> "ph-fill ph-moon"
+    theme.Light -> "ph-fill ph-sun"
+    theme.System -> "ph-fill ph-circle-half"
+  }
 }
